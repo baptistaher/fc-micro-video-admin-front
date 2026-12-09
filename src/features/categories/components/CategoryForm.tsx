@@ -43,6 +43,9 @@ export function CategoryForm({
                 value={category.name}
                 disabled={isDisabled}
                 onChange={handleChange}
+                slotProps={{
+                  htmlInput: { 'data-testid': 'category-name' },
+                }}
               />
             </FormControl>
           </Grid>
@@ -55,6 +58,9 @@ export function CategoryForm({
                 value={category.description}
                 disabled={isDisabled}
                 onChange={handleChange}
+                slotProps={{
+                  htmlInput: { 'data-testid': 'category-description' },
+                }}
               />
             </FormControl>
           </Grid>
@@ -69,6 +75,7 @@ export function CategoryForm({
                     color="secondary"
                     onChange={handleToggle}
                     checked={category.is_active}
+                    data-testid="is_active"
                     arial-label="controlled"
                   />
                 }
