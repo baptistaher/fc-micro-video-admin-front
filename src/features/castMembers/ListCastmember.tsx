@@ -26,20 +26,20 @@ export const CastMemberList = () => {
     useDeleteCastMemberMutation();
 
   function handleOnPageChange(page: number) {
-    setOptions({ ...options, page: page + 1 });
+    setOptions((prev) => ({ ...prev, page: page + 1 }));
   }
 
   function handleOnPageSizeChange(perPage: number) {
-    setOptions({ ...options, perPage });
+    setOptions((prev) => ({ ...prev, perPage }));
   }
 
   function handleFilterChange(filterModel: GridFilterModel) {
     if (!filterModel.quickFilterValues?.length) {
-      return setOptions({ ...options, search: '' });
+      return setOptions((prev) => ({ ...prev, search: '' }));
     }
-    const search = filterModel.quickFilterValues.join('');
+    const search = filterModel.quickFilterValues.join(' ');
 
-    setOptions({ ...options, search });
+    setOptions((prev) => ({ ...prev, search }));
   }
 
   async function handleDeleteCastMember(id: string) {

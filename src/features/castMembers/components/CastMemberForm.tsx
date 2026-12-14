@@ -44,6 +44,9 @@ export function CastMemberForm({
                 label="Name"
                 value={castMember.name}
                 onChange={handleChange}
+                slotProps={{
+                  htmlInput: { 'data-testid': 'cast-member-name' },
+                }}
               />
             </FormControl>
           </Grid>
