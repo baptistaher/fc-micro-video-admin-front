@@ -47,7 +47,7 @@ export const CategoryList = () => {
     if (!filterModel.quickFilterValues?.length) {
       return setOptions({ ...options, search: '' });
     }
-    const search = filterModel.quickFilterValues.join('');
+    const search = filterModel.quickFilterValues.join(' ');
 
     setOptions({ ...options, search });
   }

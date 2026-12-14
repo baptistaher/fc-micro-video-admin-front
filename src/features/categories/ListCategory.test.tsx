@@ -4,8 +4,6 @@ import { delay, http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
-// import {BrowserCommands} from 'vitest/browser'
-
 import { renderWithProviders } from '../../utils/test-utils';
 import { baseURL } from '../api/apiSlice';
 import { CategoryList } from './ListCategory';
@@ -175,5 +173,82 @@ describe('ListCategory', () => {
         { timeout: 3000 },
       ),
     ).toBeInTheDocument();
+  });
+
+  it('should render the New Category link', async () => {
+    renderWithProviders(<CategoryList />);
+
+    const link = await screen.findByRole('link', { name: /new category/i });
+    expect(link).toHaveAttribute('href', '/categories/create');
+  });
+
+  it('should send the search term as filter', async () => {
+    const requests: URL[] = [];
+    server.use(
+      http.get(`${baseURL}/categories`, ({ request }) => {
+        requests.push(new URL(request.url));
+        return HttpResponse.json(categoryResponse);
+      }),
+    );
+
+    renderWithProviders(<CategoryList />);
+    await screen.findByText('Category 1');
+
+    fireEvent.change(screen.getByPlaceholderText(/search/i), {
+      target: { value: 'Category 11' },
+    });
+
+    await waitFor(() => {
+      expect(requests.at(-1)?.searchParams.get('filter')).toBe('Category 11');
+    });
+  });
+
+  it('should reset search when filter is cleared', async () => {
+    const requests: URL[] = [];
+    server.use(
+      http.get(`${baseURL}/categories`, ({ request }) => {
+        requests.push(new URL(request.url));
+        return HttpResponse.json(categoryResponse);
+      }),
+    );
+
+    renderWithProviders(<CategoryList />);
+    await screen.findByText('Category 1');
+
+    const input = screen.getByPlaceholderText(/search/i);
+    fireEvent.change(input, { target: { value: 'Category 11' } });
+
+    await waitFor(() => {
+      expect(requests.at(-1)?.searchParams.get('filter')).toBe('Category 11');
+    });
+
+    fireEvent.change(input, { target: { value: '' } });
+
+    await waitFor(() => {
+      expect(requests.at(-1)?.searchParams.has('filter')).toBe(false);
+    });
+  });
+
+  it('should handle page size change', async () => {
+    const requests: URL[] = [];
+    server.use(
+      http.get(`${baseURL}/categories`, ({ request }) => {
+        requests.push(new URL(request.url));
+        return HttpResponse.json(categoryResponse);
+      }),
+    );
+
+    renderWithProviders(<CategoryList />);
+    await screen.findByText('Category 1');
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('combobox', { name: /rows per page/i }));
+    await user.click(await screen.findByRole('option', { name: '25' }));
+
+    await waitFor(() => {
+      const last = requests.at(-1);
+      expect(last?.searchParams.get('per_page')).toBe('25');
+      expect(last?.searchParams.get('page')).toBe('1');
+    });
   });
 });
